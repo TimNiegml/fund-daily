@@ -1,0 +1,21 @@
+# 基金日报运行失败 - 2026-06-15
+
+## 状态
+**未生成报告，未推送企业微信。**
+
+## 原因
+今日（周一）应为交易日，但所有数据源请求均被远程执行环境的网络出口策略拦截：
+
+- `fundgz.1234567.com.cn`（天天基金估值接口）：Host not in allowlist
+- `push2.eastmoney.com`（东方财富指数接口）：Host not in allowlist
+
+`fetch_funds.py` 返回的所有基金均为 `"substring not found"`（响应体非 JSONP 格式），所有指数均为 `"Expecting value: line 1 column 1 (char 0)"`（响应体为空），符合上述拦截特征。
+
+## 建议
+在 Claude Code 网页端环境设置中，将以下 host 加入网络出口 allowlist：
+
+- `fundgz.1234567.com.cn`
+- `push2.eastmoney.com`
+- `fund.eastmoney.com`（如需要 Referer 跳转）
+
+允许后该例行任务即可正常运行。
