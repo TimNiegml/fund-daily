@@ -1,0 +1,19 @@
+# 基金日报 · 2026-06-19（周五）· 运行异常
+
+⚠️ **今日复盘未能完成**
+
+## 故障原因
+数据源接口在当前远程执行环境被网络白名单拦截：
+
+- `fundgz.1234567.com.cn` → HTTP 403 `Host not in allowlist`
+- `push2.eastmoney.com` → HTTP 403 `Host not in allowlist`
+
+所有 12 只基金的估值与四大指数行情均无法获取，因此无法生成涨跌、归因与组合盈亏。
+
+## 处理建议
+1. 在 Claude Code 远程环境的 **Network egress settings** 中将上述两个域名加入白名单（参考 https://code.claude.com/docs/en/claude-code-on-the-web ）。
+2. 在环境变量中配置 `WECHAT_WEBHOOK_URL`（当前未设置，企业微信推送会被 `send_wechat.py` 自动跳过）。
+3. 配置完成后重跑：`python fetch_funds.py && python send_wechat.py`。
+
+## 备注
+今日并非周末或法定节假日，理论上应有交易数据；本次"无数据"属环境配置问题，不是市场休市。
