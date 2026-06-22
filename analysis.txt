@@ -1,0 +1,32 @@
+# 基金每日复盘 - 2026-06-22 执行失败
+
+## 状态：未能生成复盘报告（环境配置问题）
+
+本次定时任务（周一，正常交易日）因环境配置原因无法运行，未推送复盘内容。
+
+## 失败原因
+
+### 1. 数据源被网络出口策略拦截（HTTP 403）
+- `fundgz.1234567.com.cn`（天天基金估值接口）：Host not in allowlist
+- `push2.eastmoney.com`（东方财富指数接口）：Host not in allowlist
+
+12 只基金的估算净值、4 个主要指数（上证/沪深300/创业板/深证成指）均无法获取，
+fetch_funds.py 全部返回 error，无任何可用数据撰写复盘。
+
+### 2. 企业微信推送通道未配置
+- 环境变量 `WECHAT_WEBHOOK_URL` 未设置，send_wechat.py 会直接退出。
+- 即使生成了报告，也无法推送到企业微信。
+
+## 建议操作
+
+1. 在 Claude Code on the web 的 Environment 网络出口策略中，加入两个 host：
+   - `fundgz.1234567.com.cn`
+   - `push2.eastmoney.com`
+   （以及企业微信回调域名 `qyapi.weixin.qq.com`）
+2. 在 Environment 的 Secrets / 环境变量中配置 `WECHAT_WEBHOOK_URL`。
+3. 配置完成后，下次定时任务即可正常出报告。
+
+## 今日不发送推送
+
+参照"无可用交易数据则只记录、不推送"的原则，本次仅落盘本日志文件，
+**不调用企业微信推送**（且推送通道也未配置）。
